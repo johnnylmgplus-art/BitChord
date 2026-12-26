@@ -15,6 +15,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Cambios de Bitify: solo al compilar, los originales no se tocan.
+      - name: Aplicar nombre, color e icono
+        run: |
+          G=app/build.gradle.kts
+          T=app/src/main/java/com/music/bitchord/ui/theme/Theme.kt
+          sed -i 's/"com\.dev\.bitchord"/"com.ion.bitify"/; s/"BitChord Dev"/"Bitify"/' $G
+          sed -i '/private val DarkColors/,/)$/ s/primary = Color\.White,/primary = Color(0xFF1ED760),/' $T
+          sed -i '/private val LightColors/,/)$/ s/primary = Color\.Black,/primary = Color(0xFF117A37),/' $T
+          sed -i 's/0xFFFA2D48/0xFF1ED760/' $T
+          sed -i 's/#FB5C74/#1ED760/; s/#FA233B/#128C3E/' app/src/main/res/drawable/ic_launcher_background.xml
+          sed -i 's/#FFFA233B/#FF1ED760/; s/#FFFB5C74/#FF4BE383/' app/src/main/res/values/colors.xml
+          H=sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/screens/HomeScreen.kt
+          sed -i '/^                    homeRows($/i\                    if (!chipFeed) item(key = "bitify-quick") { BitifyQuick(state.data, onItemClick) }' $H
+          grep -q 'BitifyQuick(' $H
+          grep -q 'com.ion.bitify' $G
+          grep -q '0xFF1ED760),' $T
+
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
